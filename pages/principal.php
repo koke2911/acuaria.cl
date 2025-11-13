@@ -610,6 +610,20 @@ $nombre_apr   = $_SESSION['nombre_apr'] ?? '';
                         </svg>
                         <span class="label">Predicción de ganancias</span>
                     </a>
+                    <a class="link" href="prediccion_morosidad.php?id_apr=<?php echo urlencode($id_apr); ?>" data-route data-title="Predicción de Morosidad" title="Predicción de Morosidad">
+                        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="10" />
+                            <path d="M16 8s-1.5-2-4-2-4 1.79-4 4c0 4 8 2 8 6 0 2-1.5 4-4 4s-4-2-4-2" />
+                        </svg>
+                        <span class="label">Predicción de Morosidad</span>
+                    </a>
+                    <a class="link" href="prediccion_pagos.php?id_apr=<?php echo urlencode($id_apr); ?>" data-route data-title="Predicción de Morosidad" title="Pred-Cantidad Pago">
+                        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="10" />
+                            <path d="M16 8s-1.5-2-4-2-4 1.79-4 4c0 4 8 2 8 6 0 2-1.5 4-4 4s-4-2-4-2" />
+                        </svg>
+                        <span class="label">Pred-Cantidad Pagos</span>
+                    </a>
                 </nav>
 
                 <div class="userbox">

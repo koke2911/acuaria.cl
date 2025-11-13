@@ -384,7 +384,7 @@ if (empty($_SESSION['id_usuario'])) {
 
         function renderMetaChips(meta, opts) {
             // Título con APR nombre si viene
-            $('#title').textContent = `Predicción de Ganancias CLP$${meta.apr_nombre ? ' — ' + meta.apr_nombre : ''}`;
+            // $('#title').textContent = `Predicción de Ganancias CLP$${meta.apr_nombre ? ' — ' + meta.apr_nombre : ''}`;
 
             const parts = [];
             if (meta.apr_nombre) parts.push(chip(`<strong>${meta.apr_nombre}</strong>`, 'chip--accent'));
