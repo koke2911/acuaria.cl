@@ -1,0 +1,157 @@
+* {
+    box-sizing: border-box;
+    font-family: 'Inter', system-ui, sans-serif;
+}
+
+body {
+    background: #f4f6fb;
+    margin: 0;
+    padding: 40px;
+    color: #1f2937;
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+}
+
+header h1 {
+    font-size: 32px;
+    margin-bottom: 5px;
+}
+
+header p {
+    color: #6b7280;
+    margin-bottom: 30px;
+}
+
+.alerts-summary {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.summary-card {
+    background: linear-gradient(135deg, #2563eb, #1e40af);
+    color: #fff;
+    padding: 25px;
+    border-radius: 14px;
+    min-width: 220px;
+    box-shadow: 0 10px 30px rgba(37,99,235,0.25);
+}
+
+.summary-card .number {
+    font-size: 40px;
+    font-weight: bold;
+    display: block;
+}
+
+.alerts-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+}
+
+.alert-card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.06);
+    border-left: 6px solid;
+    transition: transform 0.2s ease;
+}
+
+.alert-card:hover {
+    transform: translateY(-4px);
+}
+
+.alert-card.alto {
+    border-color: #dc2626;
+}
+
+.alert-card.medio {
+    border-color: #f59e0b;
+}
+
+.alert-type {
+    font-size: 13px;
+    text-transform: uppercase;
+    color: #6b7280;
+    margin-bottom: 6px;
+}
+
+.alert-title {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.alert-meta {
+    font-size: 14px;
+    color: #374151;
+}
+
+.alert-score {
+    margin-top: 10px;
+    font-size: 13px;
+    color: #6b7280;
+}
+
+.loading {
+    grid-column: 1 / -1;
+    text-align: center;
+    color: #6b7280;
+}
+
+.alert-card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 4px 12px rgba(0,0,0,.08);
+}
+
+.alert-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.badge {
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    color: #fff;
+}
+
+.badge.medio { background: #f59e0b; }
+.badge.alto  { background: #dc2626; }
+
+.alert-consumo-box {
+    display: flex;
+    justify-content: space-between;
+    background: #f9fafb;
+    padding: 10px;
+    border-radius: 8px;
+    margin: 10px 0;
+}
+
+.alert-consumo-box div {
+    text-align: center;
+}
+
+.negativo { color: #dc2626; }
+.positivo { color: #16a34a; }
+
+.alert-explicacion {
+    font-size: 14px;
+    color: #374151;
+    margin-top: 6px;
+}
+
+.alert-recomendacion {
+    margin-top: 8px;
+    font-size: 13px;
+    color: #1f2937;
+}
+
