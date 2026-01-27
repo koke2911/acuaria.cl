@@ -1,110 +1,235 @@
-fetch(document.getElementById('apiBase').value, {
-    method: "POST",
-    headers: {
-        "Content-Type": "application/json"
-    },
-    body: JSON.stringify({ id_apr: document.getElementById('ID_APR').value })
-})
-.then(res => res.json())
-.then(data => {
+document.addEventListener("DOMContentLoaded", () => {
 
-    document.querySelector("#totalAlertas .number").innerText =
-        data.total_alertas ?? 0;
+    let ALERTAS_ORIGINALES = [];
 
-    const list = document.getElementById("alertsList");
-    list.innerHTML = "";
+    const apiBase = document.getElementById("apiBase").value;
+    const idApr = document.getElementById("ID_APR").value;
 
-    if (!data.alertas || data.alertas.length === 0) {
-        list.innerHTML = `<div class="loading">No se detectan riesgos relevantes 🎉</div>`;
-        return;
+    const alertsList = document.getElementById("alertsList");
+    const totalAlertasEl = document.querySelector("#totalAlertas .number");
+
+    fetch(apiBase, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id_apr: idApr })
+    })
+        .then(res => res.json())
+        .then(data => {
+
+            ALERTAS_ORIGINALES = data.alertas || [];
+
+            if (ALERTAS_ORIGINALES.length === 0) {
+                alertsList.innerHTML = "<div class='empty'>No se detectan alertas activas</div>";
+                totalAlertasEl.textContent = "0";
+                return;
+            }
+
+            aplicarFiltros();
+            initFiltros();
+        })
+        .catch(err => {
+            console.error(err);
+            alertsList.innerHTML = "<div class='error'>Error cargando alertas</div>";
+        });
+
+    /* ============================
+       Inicializar filtros
+    ============================ */
+
+    function initFiltros() {
+        document.querySelectorAll(
+            "#filtroTipo, #filtroNivel, #filtroDireccion, #filtroVariacion, #filtroTexto"
+        ).forEach(el => el.addEventListener("change", aplicarFiltros));
+
+        document.getElementById("filtroTexto")
+            .addEventListener("keyup", aplicarFiltros);
     }
 
-    data.alertas.forEach(a => {
-        const card = document.createElement("div");
-        card.className = `alert-card nivel-${a.nivel}`;
+    /* ============================
+       Aplicar filtros
+    ============================ */
 
-        let detalleHTML = "";
+    function aplicarFiltros() {
 
-        /* ================= MOROSIDAD ================= */
-        if (a.tipo === "morosidad") {
-            detalleHTML = `
-                <div class="alert-detalle">
-                    <strong>Score de riesgo:</strong> ${(a.score * 100).toFixed(0)}%
-                </div>
-                <div class="alert-explicacion">
-                    Este socio presenta una probabilidad ${a.nivel === "alto" ? "alta" : "moderada"}
-                    de incumplimiento de pago en los próximos períodos.
-                </div>
-            `;
-        }
+        const tipo = document.getElementById("filtroTipo")?.value || "";
+        const nivel = document.getElementById("filtroNivel")?.value || "";
+        const direccion = document.getElementById("filtroDireccion")?.value || "";
+        const variacionMin = parseFloat(document.getElementById("filtroVariacion")?.value || 0);
+        const texto = document.getElementById("filtroTexto")?.value.toLowerCase() || "";
 
-        /* ================= CONSUMO ANÓMALO ================= */
-        if (a.tipo === "consumo_anomalo" && a.detalle) {
-            detalleHTML = `
-                <div class="alert-detalle">
-                    <strong>Criterio:</strong> ${a.criterio}<br>
-                    <strong>Período analizado:</strong> ${a.detalle.periodo_analizado}<br>
-                    <strong>Eventos detectados:</strong> ${a.detalle.eventos_detectados}
-                </div>
+        const filtradas = ALERTAS_ORIGINALES.filter(a => {
 
-                <div class="alert-consumo-box">
-                    <div>
-                        <span>Consumo actual</span>
-                        <strong>${a.detalle.consumo_actual}</strong>
-                    </div>
-                    <div>
-                        <span>Promedio histórico</span>
-                        <strong>${a.detalle.consumo_promedio}</strong>
-                    </div>
-                    <div>
-                        <span>Variación</span>
-                        <strong class="${a.detalle.variacion_pct < 0 ? 'negativo' : 'positivo'}">
-                            ${a.detalle.variacion_pct}%
-                        </strong>
-                    </div>
-                </div>
+            if (tipo && a.tipo !== tipo) return false;
+            if (nivel && a.nivel !== nivel) return false;
 
-                <div class="alert-explicacion">
-                    <strong>Motivo:</strong> ${a.detalle.motivo}
-                </div>
+            if (texto) {
+                const t = `${a.nombre || ""} ${a.id_socio || ""}`.toLowerCase();
+                if (!t.includes(texto)) return false;
+            }
 
-                <div class="alert-recomendacion">
-                    🔧 Recomendación: verificar posible fuga, desuso del inmueble
-                    o revisión del medidor.
-                </div>
-            `;
-        }
+            if (a.tipo === "consumo_anomalo" && a.detalle) {
 
-        /* ================= INGRESOS ================= */
-        if (a.tipo === "ingresos") {
-            detalleHTML = `
-                <div class="alert-explicacion">
-                    Se detectó una tendencia negativa sostenida en los ingresos
-                    mensuales del APR.
-                </div>
-            `;
-        }
+                const v = Math.abs(a.detalle.variacion_pct || 0);
 
-        card.innerHTML = `
-            <div class="alert-header">
-                <div class="alert-type">${a.tipo.replace("_", " ")}</div>
-                <span class="badge ${a.nivel}">${a.nivel}</span>
-            </div>
+                if (variacionMin && v < variacionMin) return false;
 
-            <div class="alert-title">${a.mensaje}</div>
+                if (direccion === "aumento" && a.detalle.variacion_pct < 0) return false;
+                if (direccion === "disminucion" && a.detalle.variacion_pct > 0) return false;
+            }
 
-            <div class="alert-meta">
-                ${a.nombre ? `<strong>Socio:</strong> ${a.nombre}<br>` : ""}
-                ${a.id_socio ? `<strong>ID Socio:</strong> ${a.id_socio}` : ""}
-            </div>
+            return true;
+        });
 
-            ${detalleHTML}
-        `;
+        totalAlertasEl.textContent = filtradas.length;
 
-        list.appendChild(card);
-    });
-})
-.catch(() => {
-    document.getElementById("alertsList").innerHTML =
-        `<div class="loading">Error al obtener alertas</div>`;
+        alertsList.innerHTML = filtradas.length
+            ? filtradas.map(renderAlerta).join("")
+            : "<div class='empty'>No hay alertas con los filtros aplicados</div>";
+    }
 });
+
+/* ============================
+   Render principal
+============================ */
+
+function renderAlerta(alerta) {
+    if (alerta.tipo === "consumo_anomalo") return renderConsumo(alerta);
+    if (alerta.tipo === "morosidad") return renderMorosidad(alerta);
+    return "";
+}
+
+/* ============================
+   Utilidades
+============================ */
+
+function formatearMes(mes) {
+    if (!mes) return "—";
+    const [year, month] = mes.split("-");
+    const meses = [
+        "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+        "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
+    ];
+    return `${meses[parseInt(month, 10) - 1]} ${year}`;
+}
+
+/* ============================
+   Consumo anómalo
+============================ */
+
+function renderConsumo(alerta) {
+    const d = alerta.detalle;
+    if (!d) return "";
+
+    const esAumento = d.variacion_pct > 0;
+
+    return `
+        <div class="alert-card nivel-${alerta.nivel}">
+            <h3>💧 Consumo anómalo</h3>
+
+            <p class="socio">
+                <strong>${alerta.nombre}</strong><br>
+                ID Socio: ${alerta.id_socio}
+            </p>
+
+            <ul class="detalle-consumo">
+                <li>📅 Mes actual: <strong>${formatearMes(d.mes_actual)}</strong></li>
+                <li>💧 Consumo actual: <strong>${d.consumo_actual_m3} m³</strong></li>
+                <li>📊 Promedio histórico (6 meses): <strong>${d.consumo_promedio_m3} m³</strong></li>
+                <li class="${esAumento ? "up" : "down"}">
+                    ${esAumento ? "▲" : "▼"} Variación:
+                    <strong>${d.variacion_pct}%</strong>
+                </li>
+                <li>🎯 Rango esperado: ${d.rango_esperado.inferior} – ${d.rango_esperado.superior} m³</li>
+                <li>📌 Eventos detectados: ${d.eventos_detectados}</li>
+            </ul>
+
+            <p class="motivo">${d.motivo}</p>
+            <p class="criterio"><small>${d.criterio}</small></p>
+
+            <div class="recomendacion">🔧 ${d.recomendacion}</div>
+
+            <button class="btn-historico"
+                onclick='abrirModalHistorico(
+                    "${alerta.nombre}",
+                    ${alerta.id_socio},
+                    ${JSON.stringify(d.historial || [])}
+                )'>
+                📊 Ver histórico de consumo
+            </button>
+        </div>
+    `;
+}
+
+/* ============================
+   Morosidad
+============================ */
+
+function renderMorosidad(alerta) {
+    const scorePct = Math.round((alerta.score || 0) * 100);
+
+    return `
+        <div class="alert-card nivel-${alerta.nivel}">
+            <h3>💰 Alerta de Morosidad</h3>
+
+            <p class="socio">
+                <strong>${alerta.nombre}</strong><br>
+                ID Socio: ${alerta.id_socio}
+            </p>
+
+            <ul class="detalle-consumo">
+                <li>📊 Probabilidad estimada: <strong>${scorePct}%</strong></li>
+                <li>🚦 Nivel de riesgo: <strong>${alerta.nivel.toUpperCase()}</strong></li>
+            </ul>
+
+            <p class="motivo">${alerta.mensaje}</p>
+
+            <div class="recomendacion">
+                🔧 Contactar al socio, revisar pagos y evaluar convenio.
+            </div>
+        </div>
+    `;
+}
+
+/* ============================
+   Modal histórico
+============================ */
+
+function abrirModalHistorico(nombre, idSocio, historial) {
+    const modal = document.getElementById("modalHistorico");
+    const titulo = document.getElementById("modalTitulo");
+    const contenido = document.getElementById("modalContenido");
+
+    titulo.innerHTML = `Histórico de consumo – ${nombre}<br><small>ID Socio: ${idSocio}</small>`;
+    contenido.innerHTML = renderHistorico(historial);
+
+    modal.style.display = "flex";
+}
+
+function renderHistorico(historial = []) {
+    if (!historial.length) {
+        return "<p>Sin historial disponible</p>";
+    }
+
+    return `
+        <table class="tabla-historico">
+            <thead>
+                <tr>
+                    <th>Mes</th>
+                    <th>Consumo (m³)</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${historial.map(h => `
+                    <tr>
+                        <td>${formatearMes(h.mes)}</td>
+                        <td>${h.consumo}</td>
+                    </tr>
+                `).join("")}
+            </tbody>
+        </table>
+    `;
+}
+
+function cerrarModal() {
+    document.getElementById("modalHistorico").style.display = "none";
+}
