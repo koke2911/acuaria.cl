@@ -116,12 +116,12 @@ $nombre_apr   = $_SESSION['nombre_apr'] ?? '';
 
                     <div class="actions">
                         <!-- DROPDOWN -->
-                        <div class="dropdown" >
+                        <div class="dropdown">
                             <button class="btn dropdown-toggle"
                                 type="button"
                                 id="dropdownMenuButton"
                                 data-bs-toggle="dropdown"
-                                aria-expanded="false" 
+                                aria-expanded="false"
                                 style="color: white;">
                                 Alertas
                             </button>
@@ -139,10 +139,11 @@ $nombre_apr   = $_SESSION['nombre_apr'] ?? '';
 
                                 <!-- DESHABILITADOS -->
                                 <li>
-                                    <a class="dropdown-item disabled"
-                                        href="#"
-                                        onclick="moduloNoDisponible('Prevención'); return false;">
-                                        🛡️ Prevención (próximamente)
+                                    <a class="dropdown-item"
+                                        href="ranking.phpx?id_apr=<?php echo urlencode($id_apr); ?>" data-route
+                                        data-title="Ranking de Riesgo"
+                                        disabled>
+                                        🛡️ Ranking de Riesgos
                                     </a>
                                 </li>
 

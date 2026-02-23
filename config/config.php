@@ -14,6 +14,7 @@ $API_GANANCIAS = "https://api.acuaria.gestionapr.cl/predicciones/ganancias";
 $API_MOROSIDAD = "https://api.acuaria.gestionapr.cl/predicciones/morosidad_total";
 $API_PAGOS = "https://api.acuaria.gestionapr.cl/predicciones/pagos";
 $ALERTAS_PREDICTIVAS = "https://api.acuaria.gestionapr.cl/alertas/predictivas";
+$RANKING = "https://api.acuaria.gestionapr.cl/ranking";
 
 //$ALERTAS_PREDICTIVAS="http://127.0.0.1:5000/alertas/predictivas";
 
@@ -24,6 +25,7 @@ $ALERTAS_PREDICTIVAS = "https://api.acuaria.gestionapr.cl/alertas/predictivas";
 // $API_MOROSIDAD = "http://127.0.0.1:5000/predicciones/morosidad_total";
 // $API_PAGOS = "http://127.0.0.1:5000/predicciones/pagos";
 // $ALERTAS_PREDICTIVAS="http://127.0.0.1:5000/alertas/predictivas";
+// $RANKING = "http://127.0.0.1:5000/ranking";
 
 
 
