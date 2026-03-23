@@ -140,7 +140,7 @@ $nombre_apr   = $_SESSION['nombre_apr'] ?? '';
                                 <!-- DESHABILITADOS -->
                                 <li>
                                     <a class="dropdown-item"
-                                        href="ranking.phpx?id_apr=<?php echo urlencode($id_apr); ?>" data-route
+                                        href="ranking.php?id_apr=<?php echo urlencode($id_apr); ?>" data-route
                                         data-title="Ranking de Riesgo"
                                         disabled>
                                         🛡️ Ranking de Riesgos
