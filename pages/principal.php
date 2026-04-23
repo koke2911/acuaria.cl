@@ -148,10 +148,11 @@ $nombre_apr   = $_SESSION['nombre_apr'] ?? '';
                                 </li>
 
                                 <li>
-                                    <a class="dropdown-item disabled"
-                                        href="#"
-                                        onclick="moduloNoDisponible('Reportes'); return false;">
-                                        📊 Reportes (próximamente)
+                                    <a class="dropdown-item "
+                                        href="simulaciones.php?id_apr=<?php echo urlencode($id_apr); ?>" data-route
+                                        data-title="Ranking de Riesgo"
+                                        disabled>
+                                        📊 Simulaciones
                                     </a>
                                 </li>
                             </ul>
